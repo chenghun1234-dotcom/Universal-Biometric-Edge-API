@@ -1,0 +1,12 @@
+node_modules
+.wrangler
+dist
+.dev.vars
+.DS_Store
+*.log
+.gemini
+scratch
+knowledge
+launch_walkthrough.md
+*.png
+*.jpg

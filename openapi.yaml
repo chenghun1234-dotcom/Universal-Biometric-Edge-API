@@ -1,0 +1,130 @@
+openapi: 3.0.0
+info:
+  title: Universal Biometric Edge API
+  description: >-
+    Enterprise-grade, multi-modal biometric analysis engine. Processes signals
+    from Smartphones, Smartwatches, and IoT Radar sensors (Audio, Camera, PPG,
+    Radar) to extract heart rate, breathing sounds, and motion patterns with
+    sub-100ms latency. Ideal for healthcare apps, smart home safety, and fitness
+    tracking.
+  version: 1.2.0
+  contact:
+    name: EdgeBiometric Support
+    url: https://edgebiometric.com/support
+servers:
+  - url: https://biometric-api.your-domain.workers.dev
+    description: Global Edge Network (Hono/Cloudflare)
+components:
+  securitySchemes:
+    RapidAPIProxySecret:
+      type: apiKey
+      name: X-RapidAPI-Proxy-Secret
+      in: header
+      description: RapidAPI Proxy Secret for authentication (Passed by RapidAPI Gateway)
+security:
+  - RapidAPIProxySecret: []
+paths:
+  /analyze/vitals:
+    post:
+      tags:
+        - Analysis
+      summary: Universal Multi-Modal Analysis
+      description: >-
+        The primary intelligence endpoint. Upload raw signal data from any sensor
+        (Microphone, Camera, PPG, Radar) to receive real-time vital signs and
+        health insights.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - deviceId
+                - rawData
+                - signalType
+              properties:
+                deviceId:
+                  type: string
+                  example: iphone_15_pro
+                  description: Unique identifier for the source device.
+                signalType:
+                  type: string
+                  enum:
+                    - audio
+                    - camera
+                    - ppg
+                    - radar
+                    - accelerometer
+                  example: audio
+                  description: >-
+                    The sensing modality. 'audio' for breathing sounds, 'camera'
+                    for rPPG, 'ppg' for wearables.
+                rawData:
+                  type: array
+                  items:
+                    type: number
+                  description: >-
+                    Normalized signal data stream. For audio, provide raw PCM
+                    samples. For wearables, provide BPM or raw PPG counts.
+                samplingRate:
+                  type: integer
+                  example: 44100
+                  description: >-
+                    Sampling rate in Hz. Critical for accurate audio and waveform
+                    analysis.
+                zone:
+                  type: string
+                  example: mobile
+                  description: 'Contextual location (e.g., mobile, bedroom, bathroom).'
+      responses:
+        '200':
+          description: Analysis Complete
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  heartRate:
+                    type: number
+                    example: 72
+                    description: Estimated heart rate in Beats Per Minute (BPM).
+                  respirationRate:
+                    type: number
+                    example: 18
+                    description: Estimated respiration rate in Breaths Per Minute.
+                  status:
+                    type: string
+                    enum:
+                      - normal
+                      - fall_detected
+                      - sleeping
+                      - coughing_detected
+                      - high_restlessness
+                    description: The detected physical or health status of the user.
+                  emotion:
+                    type: string
+                    example: calm
+                    description: >-
+                      Estimated emotional state based on HR variability (calm,
+                      agitated, anxious, stressed).
+                  confidence:
+                    type: number
+                    example: 0.95
+                    description: Accuracy confidence score (0.0 to 1.0).
+                  respiratorySymptoms:
+                    type: object
+                    description: Detailed respiratory health metrics.
+                    properties:
+                      coughCount:
+                        type: integer
+                        description: Number of coughs detected in the current window.
+                      wheezingDetected:
+                        type: boolean
+                        description: >-
+                          True if wheezing patterns were identified in the audio
+                          signal.
+                  timestamp:
+                    type: integer
+                    example: 1715438400000
+                    description: Processing completion timestamp.
